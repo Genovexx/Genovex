@@ -1,5 +1,5 @@
 from __future__ import annotations
-import asyncio, json, math, os, sqlite3, time
+import asyncio, json, math, os, re, sqlite3, time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -13,7 +13,7 @@ DATA = Path(os.getenv("GENOVEX_DATA", BASE / "data"))
 DATA.mkdir(parents=True, exist_ok=True)
 DB = DATA / "genovex.sqlite3"
 DEX = "https://api.dexscreener.com"
-APP = FastAPI(title="GENOVEX API", version="2.1.0")
+APP = FastAPI(title="GENOVEX API", version="2.2.0")
 LAST_SCAN_AT = 0.0
 SCAN_COOLDOWN = max(10, int(os.getenv("SCAN_COOLDOWN_SECONDS", "30")))
 
@@ -110,7 +110,7 @@ async def home():
 
 @APP.get("/api/health")
 async def health():
-    return {"status":"ok","version":"2.1.0","chain":"solana","timestamp":now_iso()}
+    return {"status":"ok","version":"2.2.0","chain":"solana","timestamp":now_iso()}
 
 @APP.get("/api/dashboard")
 async def dashboard():
@@ -235,5 +235,97 @@ async def scan():
         con.commit()
     return {"status":"complete","profiles_found":len(sol),"checked":len(selected),"saved":len(rows),
             "failed_or_empty":len(selected)-len(rows),"observed_at":now_iso()}
+
+
+# X Layer support. Market discovery is supplied by DexScreener; RPC/on-chain
+# enrichment can be added independently without coupling it to market listings.
+XLAYER_CHAIN_ID = "xlayer"
+
+async def fetch_chain_token(client: httpx.AsyncClient, chain: str, address: str):
+    try:
+        r = await client.get(f"{DEX}/token-pairs/v1/{chain}/{address}")
+        r.raise_for_status()
+        pairs = r.json()
+        if not isinstance(pairs, list) or not pairs:
+            return None
+        pair = max(pairs, key=lambda x: safe_float((x.get("liquidity") or {}).get("usd")) or 0)
+        base = pair.get("baseToken") or {}
+        # The requested address may be either side of a pair. Keep the requested
+        # address as the lookup identity and use the matching token metadata.
+        if (base.get("address") or "").lower() != address.lower():
+            quote = pair.get("quoteToken") or {}
+            if (quote.get("address") or "").lower() == address.lower():
+                base = quote
+        return {"address": address, "chain": chain,
+          "name": base.get("name") or "Unknown", "symbol": base.get("symbol") or "—",
+          "price": safe_float(pair.get("priceUsd")),
+          "liquidity": safe_float((pair.get("liquidity") or {}).get("usd")),
+          "volume": safe_float((pair.get("volume") or {}).get("h24")),
+          "buys": safe_int(((pair.get("txns") or {}).get("h24") or {}).get("buys")),
+          "sells": safe_int(((pair.get("txns") or {}).get("h24") or {}).get("sells")),
+          "pair": pair.get("pairAddress"), "created": pair.get("pairCreatedAt"),
+          "observed": now_iso(), "raw": {"pair": pair}, "genome": make_genome(pair)}
+    except Exception:
+        return None
+
+def save_observation(x):
+    with db() as con:
+        con.execute("""INSERT INTO observations
+          (token_address,chain_id,token_name,symbol,price_usd,liquidity_usd,volume_24h,
+           buys_24h,sells_24h,pair_address,pair_created_at,observed_at,raw_json,genome_json)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+          (x["address"], x["chain"], x["name"], x["symbol"], x["price"], x["liquidity"],
+           x["volume"], x["buys"], x["sells"], x["pair"], x["created"], x["observed"],
+           json.dumps(x["raw"]), json.dumps(x["genome"])))
+        con.commit()
+
+@APP.get("/api/xlayer/health")
+async def xlayer_health():
+    async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=4.0)) as client:
+        try:
+            r = await client.post("https://rpc.xlayer.tech", json={
+                "jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]})
+            r.raise_for_status()
+            payload = r.json()
+            chain_id = int(payload.get("result", "0x0"), 16)
+            return {"status":"connected" if chain_id == 196 else "unexpected_chain",
+                    "chain_id":chain_id, "expected_chain_id":196, "timestamp":now_iso()}
+        except Exception as e:
+            return {"status":"unavailable","detail":type(e).__name__,"expected_chain_id":196}
+
+@APP.post("/api/xlayer/scan")
+async def xlayer_scan():
+    async with httpx.AsyncClient(timeout=httpx.Timeout(12.0, connect=5.0),
+                                 headers={"User-Agent":"GENOVEX/2.2"}) as client:
+        try:
+            resp = await client.get(f"{DEX}/token-profiles/latest/v1")
+            resp.raise_for_status()
+            profiles = resp.json()
+        except Exception as e:
+            raise HTTPException(502, f"Token discovery provider unavailable: {type(e).__name__}")
+        candidates = [p for p in profiles if str(p.get("chainId","")).lower() in
+                      ("xlayer","x-layer") and p.get("tokenAddress")][:60]
+        sem = asyncio.Semaphore(10)
+        async def one(p):
+            async with sem:
+                return await fetch_chain_token(client, "xlayer", p["tokenAddress"])
+        found = await asyncio.gather(*(one(p) for p in candidates))
+        rows = [x for x in found if x]
+    for x in rows: save_observation(x)
+    return {"status":"complete","profiles_found":len(candidates),"checked":len(candidates),
+            "saved":len(rows),"failed_or_empty":len(candidates)-len(rows),"observed_at":now_iso()}
+
+@APP.post("/api/xlayer/lookup/{address}")
+async def xlayer_lookup(address: str):
+    if not re.fullmatch(r"0x[a-fA-F0-9]{40}", address):
+        raise HTTPException(400, "Enter a valid 42-character EVM contract address.")
+    async with httpx.AsyncClient(timeout=httpx.Timeout(12.0, connect=5.0),
+                                 headers={"User-Agent":"GENOVEX/2.2"}) as client:
+        x = await fetch_chain_token(client, "xlayer", address)
+    if not x:
+        raise HTTPException(404, "No supported X Layer market pair was found for this address. The contract may exist without a tracked market.")
+    save_observation(x)
+    return {"status":"saved","token":x}
+
 
 APP.mount("/static",StaticFiles(directory=BASE/"static"),name="static")

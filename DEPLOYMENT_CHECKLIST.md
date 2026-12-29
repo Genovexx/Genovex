@@ -1,13 +1,13 @@
-# Public launch checklist
+# GENOVEX 2.2 deployment checklist
 
-- [ ] Upload this project folder to a GitHub repository.
-- [ ] Create a Render Blueprint from the repository.
-- [ ] Confirm the persistent disk is attached at `/var/data`.
-- [ ] Wait for deployment and open the generated HTTPS URL.
-- [ ] Test `/api/health`, a market scan, token detail, and mobile navigation.
-- [ ] Confirm the database survives a redeploy.
-- [ ] Add a privacy notice and terms before inviting a broad audience.
-- [ ] Review provider terms, request limits, and hosting costs.
-- [ ] Add stronger distributed abuse protection and monitoring before significant traffic.
+- [ ] Keep a backup of the current working 2.1 deployment and database.
+- [ ] Confirm the Render persistent disk is mounted at the configured `GENOVEX_DATA` path.
+- [ ] Deploy the new source and verify `/api/health`.
+- [ ] Open the X Layer page and confirm the network check reports chain ID 196.
+- [ ] Test manual lookup with a known X Layer token contract that has a supported market pair.
+- [ ] Test automatic discovery and review saved/failed counts.
+- [ ] Confirm Solana scanning, Genome Lab, notes, comparison and watchlist still work.
+- [ ] Check logs for provider rate limits or RPC errors.
+- [ ] Hard-refresh the site after deployment.
 
-The generated public URL is created by the hosting provider during deployment; it cannot be pre-created from this ZIP.
+Do not announce full X Layer availability until the live network check, manual lookup and automatic discovery have been tested.

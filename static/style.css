@@ -57,3 +57,20 @@ html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text)
 .missing{color:var(--amber);font:8px var(--mono)}
 @media(max-width:900px){.compare-controls{grid-template-columns:1fr 1fr}.compare-controls .primary-btn{grid-column:1/-1}.genome-tools{grid-template-columns:1fr}}
 @media(max-width:600px){.compare-controls{grid-template-columns:1fr}.compare-controls .primary-btn{grid-column:auto}.radar-chart{min-height:220px}.detail-modal{padding:21px}}
+
+
+/* GENOVEX 2.2 — X Layer workspace */
+.xlayer-nav{border-left:2px solid #579be8}
+.xlayer-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px;margin:18px 0;background:linear-gradient(115deg,rgba(24,62,102,.34),rgba(12,20,34,.92))}
+.xlayer-hero h2{margin:8px 0;font-size:25px}.xlayer-hero p{color:var(--muted);margin:0 0 12px}
+.xlayer-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#75b9ff;box-shadow:0 0 14px #75b9ff}
+.xlayer-mark{width:82px;height:82px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#245d94,#142a49);color:#b9dcff;font-size:26px;font-weight:800;letter-spacing:-2px;border:1px solid rgba(117,185,255,.3)}
+.xlayer-status{font:11px 'DM Mono',monospace;color:#9bc8f5;letter-spacing:.04em}
+.xlayer-actions{display:flex;align-items:end;gap:12px;padding:18px;margin:18px 0;flex-wrap:wrap}
+.xlayer-actions>div{flex:1;min-width:240px;display:grid;gap:8px}
+.xlayer-actions label{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:.08em}
+.xlayer-actions input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);font:13px 'DM Mono',monospace}
+.xlayer-actions input:focus{outline:1px solid #579be8;border-color:#579be8}
+.xlayer-actions .primary-btn,.xlayer-actions .quiet-btn{min-height:43px}
+.xlayer-token{color:#9bc8f5}
+@media(max-width:700px){.xlayer-hero{padding:18px}.xlayer-mark{width:60px;height:60px}.xlayer-actions{align-items:stretch}.xlayer-actions button{width:100%}}

@@ -114,3 +114,39 @@ updateWatchCount();
 (async()=>{try{await api("/api/health");$("apiStatus").textContent="CONNECTED";await loadDashboard()}catch(e){$("apiStatus").textContent="OFFLINE";toast("GENOVEX API is currently unavailable")}})();
 
 $("runCompare").addEventListener("click",runCompare);
+
+
+// GENOVEX 2.2 — X Layer research workflow
+async function loadXLayerFeed(){
+ const body=$("xlayerRows"); if(!body)return;
+ try{
+  const d=await api("/api/tokens?q=&sort=newest&limit=250");
+  const rows=(d.tokens||[]).filter(t=>String(t.chain_id||"").toLowerCase()==="xlayer");
+  $("xlayerCount").textContent=rows.length+" OBSERVED TOKENS";
+  body.innerHTML=rows.length?rows.map(t=>`<tr><td><b class="xlayer-token">${esc(t.token_name||"Unknown")}</b><small>${esc(t.symbol||"—")}</small></td><td class="mono">${esc(shortAddr(t.token_address))}</td><td>${fmtMoney(t.price_usd)}</td><td>${fmtMoney(t.liquidity_usd)}</td><td>${fmtMoney(t.volume_24h)}</td><td>${esc(time(t.observed_at))}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">No X Layer observations yet. Run discovery or look up a contract.</td></tr>`;
+ }catch(e){body.innerHTML=`<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`}
+}
+async function checkXLayer(){
+ const el=$("xlayerStatus");if(!el)return;
+ try{const d=await api("/api/xlayer/health");el.textContent=d.status==="connected"?"CONNECTED · CHAIN ID 196":d.status==="unexpected_chain"?"UNEXPECTED NETWORK · RECEIVED CHAIN "+d.chain_id:"RPC UNAVAILABLE · "+(d.detail||"Try again later");}
+ catch(e){el.textContent="NETWORK CHECK FAILED · "+e.message}
+}
+async function runXLayerScan(){
+ const b=$("xlayerScan");b.disabled=true;b.textContent="DISCOVERING…";
+ try{const d=await api("/api/xlayer/scan",{method:"POST"});toast(`X Layer discovery finished · ${d.saved} saved, ${d.failed_or_empty} unavailable`);await loadXLayerFeed();}
+ catch(e){toast("X Layer discovery: "+e.message)}
+ finally{b.disabled=false;b.textContent="DISCOVER LATEST TOKENS ↻"}
+}
+async function lookupXLayer(){
+ const address=$("xlayerAddress").value.trim(),b=$("xlayerLookup");
+ if(!address){toast("Paste an X Layer contract address first");return}
+ b.disabled=true;b.textContent="LOOKING UP…";
+ try{const d=await api("/api/xlayer/lookup/"+encodeURIComponent(address),{method:"POST"});toast("Token observed and saved · "+(d.token.symbol||d.token.name));$("xlayerAddress").value="";await loadXLayerFeed();}
+ catch(e){toast(e.message)}
+ finally{b.disabled=false;b.textContent="LOOK UP TOKEN ↗"}
+}
+if($("xlayerScan"))$("xlayerScan").addEventListener("click",runXLayerScan);
+if($("xlayerLookup"))$("xlayerLookup").addEventListener("click",lookupXLayer);
+if($("xlayerAddress"))$("xlayerAddress").addEventListener("keydown",e=>{if(e.key==="Enter")lookupXLayer()});
+const originalShowPage=showPage;
+showPage=function(page){originalShowPage(page);if(page==="xlayer"){checkXLayer();loadXLayerFeed()}};

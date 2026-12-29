@@ -16,7 +16,8 @@
  <div class="side-label">EXPLORE</div>
  <nav id="nav">
   <button class="nav-item active" data-page="overview"><i>⌂</i> Overview</button>
-  <button class="nav-item" data-page="scanner"><i>⌕</i> Token explorer</button>
+  <button class="nav-item" data-page="scanner"><i>⌕</i> Solana explorer</button>
+  <button class="nav-item xlayer-nav" data-page="xlayer"><i>◇</i> X Layer <em>NEW</em></button>
   <button class="nav-item" data-page="genome"><i>◈</i> Genome lab</button>
   <button class="nav-item" data-page="compare"><i>⇄</i> Compare tokens <em>NEW</em></button>
   <button class="nav-item" data-page="risk"><i>⛨</i> Risk signals</button>
@@ -26,7 +27,7 @@
  </nav>
  <div class="sidebar-note"><div class="note-icon">✳</div><b>Look closer.</b><p>Every token has a fingerprint. GENOVEX helps you inspect the signals behind the ticker.</p></div>
  <div class="sidebar-bottom"><div class="live-dot"></div><span>Solana · DexScreener</span><span class="status-text" id="apiStatus">CONNECTING</span></div>
- <div class="side-foot">GENOVEX <span>BUILD 2.1</span></div>
+ <div class="side-foot">GENOVEX <span>BUILD 2.2</span></div>
 </aside>
 <main class="main">
  <header class="topbar"><button class="menu-btn" id="menuBtn">☰</button><div class="crumb">MARKET INTELLIGENCE <span>/</span> <b id="crumb">OVERVIEW</b></div>
@@ -62,6 +63,14 @@
   <div class="results-meta"><span id="resultCount">0 TOKENS</span><span>SELECT A ROW TO OPEN ITS GENOME ↗</span></div>
   <div class="scan-progress" id="scanProgress"><span></span>Collecting market profiles and pair metrics…</div>
   <article class="panel"><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>PRICE USD</th><th>LIQUIDITY</th><th>24H VOLUME</th><th>BUYS</th><th>SELLS</th><th>ACTIVITY</th><th>WATCH</th></tr></thead><tbody id="scannerRows"><tr><td colspan="8" class="empty">No observations yet. Select Scan Market to begin.</td></tr></tbody></table></div></article>
+ </section>
+ <section class="page" id="page-xlayer">
+  <div class="page-title"><div class="eyebrow">ECOSYSTEM DISCOVERY / EVM NETWORK</div><h1>X Layer explorer<span class="title-spark">✳</span></h1><p>Explore supported X Layer market listings, look up a contract address and save observations for deeper research.</p></div>
+  <div class="xlayer-hero panel"><div><div class="eyebrow">NETWORK STATUS</div><h2><span class="xlayer-dot"></span> X Layer Mainnet</h2><p>Chain ID 196 · OKB gas token · Read-only research</p><div id="xlayerStatus" class="xlayer-status">Checking network connection…</div></div><div class="xlayer-mark">XL</div></div>
+  <div class="xlayer-actions panel"><div><label for="xlayerAddress">LOOK UP CONTRACT ADDRESS</label><input id="xlayerAddress" placeholder="0x… paste an X Layer token contract" spellcheck="false" autocomplete="off"></div><button class="primary-btn" id="xlayerLookup">LOOK UP TOKEN ↗</button><button class="quiet-btn" id="xlayerScan">DISCOVER LATEST TOKENS ↻</button></div>
+  <div class="notice"><b>Discovery note:</b> automatic discovery depends on the market provider listing X Layer profiles. A valid on-chain contract may have no tracked trading pair. No result does not prove that a contract is invalid.</div>
+  <div class="section-head"><div><div class="eyebrow">OBSERVED X LAYER ASSETS</div><h2>Research feed</h2></div><span class="muted" id="xlayerCount">Run discovery or look up a contract</span></div>
+  <article class="panel"><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>CONTRACT</th><th>PRICE USD</th><th>LIQUIDITY</th><th>24H VOLUME</th><th>OBSERVED</th></tr></thead><tbody id="xlayerRows"><tr><td colspan="6" class="empty">No X Layer observations yet.</td></tr></tbody></table></div></article>
  </section>
  <section class="page" id="page-genome">
   <div class="page-title"><div class="eyebrow">TOKEN PROFILING / MEASURABLE TRAITS</div><h1>Genome lab<span class="title-spark">✳</span></h1><p>A transparent breakdown of what the connected data can — and cannot — tell you about a token.</p></div>
@@ -101,7 +110,7 @@
   <div class="stats-grid compact"><article class="stat-card"><div class="stat-top">SAVED OBSERVATIONS</div><strong id="vaultCount">—</strong><small>Collected snapshots</small></article><article class="stat-card"><div class="stat-top">UNIQUE PROFILES</div><strong id="vaultUnique">—</strong><small>Distinct addresses</small></article></div>
   <article class="panel"><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>ADDRESS</th><th>PRICE</th><th>LIQUIDITY</th><th>VOLUME</th><th>LAST OBSERVED</th></tr></thead><tbody id="vaultRows"><tr><td colspan="6" class="empty">No saved observations yet.</td></tr></tbody></table></div></article>
  </section>
- <footer><span>GENOVEX ✳</span> <i>·</i> SOLANA MARKET INTELLIGENCE <i>·</i> DATA PROVIDER: DEXSCREENER <i>·</i> RESEARCH ONLY</footer>
+ <footer><span>GENOVEX ✳</span> <i>·</i> MULTI-CHAIN INTELLIGENCE <i>·</i> MARKET DATA: DEXSCREENER <i>·</i> RESEARCH ONLY</footer>
 </main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/static/app.js"></script>

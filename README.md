@@ -1,65 +1,47 @@
-# 🧬 GENOVEX — Solana Market Intelligence
+# GENOVEX 2.2 — Multi-chain token intelligence
 
-**Decode the market. Discover the DNA.**
+GENOVEX is a research workspace for exploring token market data, inspecting measurable traits, recording observations and comparing assets. It is designed to help people investigate—not to predict returns or certify token safety.
 
-GENOVEX is a Solana token research workspace for exploring emerging token profiles, inspecting measurable market characteristics, reviewing transparent rule-based risk signals and tracking observations over time.
+## What's new in 2.2
+- Dedicated X Layer research workspace with network status check (chain ID 196).
+- Automatic X Layer token-profile discovery through DexScreener where profiles are available.
+- Manual X Layer contract lookup for supported market pairs.
+- X Layer observations stored with the network identifier.
+- Existing Solana explorer and research tools retained.
+- Read-only experience; wallet connection is not required.
 
-🌐 **Live platform:** Add your public Render URL here.
-
-## What you can explore
-
-- **Token Scanner** — discover recently surfaced Solana token profiles, search and sort observed market data.
-- **Genome Lab** — inspect measurable traits, a visual DNA fingerprint, historical observations and trait explanations.
-- **Token Comparison** — compare two or three observed tokens side by side.
-- **Risk Monitor** — review simple rule-based prompts based on reported liquidity, trading activity and volume.
-- **Evolution** — inspect changes across repeated observations.
-- **Watchlist** — save token addresses locally in your browser.
-- **Research Notes** — keep private notes for a token in the current browser.
-
-## GENOVEX 2.1
-
-This release focuses on making token research more interactive while preserving the 2.0 data and deployment foundation.
-
-- Interactive genome radar and clickable trait explanations.
-- Side-by-side comparison for up to three tokens.
-- Historical token price chart when multiple observations exist.
-- Browser-local research notes.
-- Responsive layouts for desktop and mobile.
+## Existing research tools
+- Solana token explorer and market scan.
+- Genome Lab with explicit data coverage and unavailable traits.
+- Rule-based risk signals with explanations.
+- Historical observations and evolution.
+- Token comparison.
+- Browser-local watchlist and research notes.
 
 ## Data transparency
+- Market data is provider-reported and may be incomplete or delayed.
+- Automatic X Layer discovery depends on provider coverage.
+- A contract can exist without a tracked market pair.
+- A missing metric is unavailable, not zero.
+- Genome values are descriptive transformations, not investment ratings.
+- Risk flags are prompts for further investigation, not audits or safety guarantees.
+- Watchlists and notes are stored locally in the browser in this version.
 
-GENOVEX currently uses DexScreener's public token-profile and token-pair endpoints. Current measurable genome traits are derived from reported pool liquidity, 24-hour buy share, volume/liquidity and pool age.
+## X Layer network
+- Mainnet chain ID: `196`
+- Native gas asset: OKB
+- RPC: `https://rpc.xlayer.tech`
+- Market listings: DexScreener provider endpoints
 
-Wallet histories, holder distribution, social data, developer attribution, contract-security checks and honeypot checks are not connected in this release. Missing traits are explicitly shown as unavailable; they are not treated as zero.
-
-Risk flags are basic heuristics, not an audit or safety certification. GENOVEX does not predict returns and is not financial advice. Provider-reported market data may be incomplete, delayed or inaccurate.
-
-## Deploy with Render
-
-1. Upload the contents of this folder to the root of a public or private GitHub repository.
-2. In Render, choose **New → Blueprint** and connect the repository.
-3. Render detects `render.yaml` and creates the web service.
-4. Wait for the deployment to finish, then open the Render-provided public URL.
-
-The included `render.yaml` configures persistent storage at `/var/data`. A persistent disk generally requires a paid Render service. Keep the disk mounted if you want observations to survive redeployments.
-
-## Manual setup
-
-- Runtime: Python
-- Install: `pip install -r requirements.txt`
-- Start: `uvicorn api:APP --host 0.0.0.0 --port $PORT`
-- Environment: `GENOVEX_DATA=/var/data`
-- Persistent disk mount: `/var/data`
-
-## Local development
-
+## Run locally
 ```bash
 pip install -r requirements.txt
-uvicorn api:APP --reload
+uvicorn api:APP --host 0.0.0.0 --port 8000
 ```
+Open `http://localhost:8000`.
 
-Then open `http://127.0.0.1:8000`.
+## Deployment
+The repository includes `render.yaml` and a Dockerfile for deployment. Configure persistent storage for the `GENOVEX_DATA` directory so SQLite observations survive service restarts. Never commit API keys, credentials, or private information.
 
----
-
-**GENOVEX — Research beyond the ticker.** 🧬
+## Important
+GENOVEX is an informational research tool, not financial advice. Always independently verify contract addresses, liquidity, permissions, and market conditions.
