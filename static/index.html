@@ -18,6 +18,7 @@
   <button class="nav-item active" data-page="overview"><i>⌂</i> Overview</button>
   <button class="nav-item" data-page="scanner"><i>⌕</i> Token explorer</button>
   <button class="nav-item" data-page="genome"><i>◈</i> Genome lab</button>
+  <button class="nav-item" data-page="compare"><i>⇄</i> Compare tokens <em>NEW</em></button>
   <button class="nav-item" data-page="risk"><i>⛨</i> Risk signals</button>
   <button class="nav-item" data-page="evolution"><i>↗</i> Evolution</button>
   <button class="nav-item" data-page="watchlist"><i>☆</i> My watchlist <span class="nav-count" id="watchCount">0</span></button>
@@ -65,7 +66,21 @@
  <section class="page" id="page-genome">
   <div class="page-title"><div class="eyebrow">TOKEN PROFILING / MEASURABLE TRAITS</div><h1>Genome lab<span class="title-spark">✳</span></h1><p>A transparent breakdown of what the connected data can — and cannot — tell you about a token.</p></div>
   <article class="panel genome-empty" id="genomeEmpty"><div class="empty-icon">◈</div><h3>Your next deep dive starts here.</h3><p>Choose a token from the explorer or recent discoveries to inspect its genome.</p><button class="primary-btn" data-goto="scanner">Browse tokens ↗</button></article>
-  <div id="genomeDetail" hidden><article class="panel detail-head"><div><div class="eyebrow">GENOME PROFILE</div><h2 id="gName">—</h2><p id="gAddress"></p><button class="copy-btn" id="copyAddress">COPY ADDRESS</button></div><div class="coverage-number"><strong id="gCoverage">—</strong><span>DATA COVERAGE</span></div></article><div class="gene-grid" id="geneGrid"></div><div class="notice">Genome scores are descriptive transformations of reported data. Missing traits are explicitly marked as not connected; they are not treated as zero.</div></div>
+  <div id="genomeDetail" hidden><article class="panel detail-head"><div><div class="eyebrow">GENOME PROFILE</div><h2 id="gName">—</h2><p id="gAddress"></p><button class="copy-btn" id="copyAddress">COPY ADDRESS</button></div><div class="coverage-number"><strong id="gCoverage">—</strong><span>DATA COVERAGE</span></div></article><div class="genome-tools">
+    <article class="panel genome-visual"><div class="panel-head"><div><div class="eyebrow">DNA FINGERPRINT</div><h3>Token trait map</h3></div><span class="muted">Observed traits only</span></div><div id="radarChart" class="radar-chart"></div></article>
+    <article class="panel genome-notes"><div class="eyebrow">PRIVATE RESEARCH</div><h3>Your notes</h3><p>Notes are saved in this browser only.</p><textarea id="tokenNotes" rows="5" placeholder="What stands out? What should you investigate next?"></textarea><button class="primary-btn" id="saveNotes">SAVE NOTES</button></article>
+   </div>
+   <div class="gene-grid" id="geneGrid"></div><div class="history-panel panel"><div class="panel-head"><div><div class="eyebrow">OBSERVATION HISTORY</div><h3>Token activity over time</h3></div><span class="muted" id="historyCount">No history yet</span></div><div id="tokenHistoryChart" class="history-chart"></div><div class="chart-legend"><span><i class="legend-price"></i> Price</span><span><i class="legend-liq"></i> Liquidity</span></div></div><div class="notice">Genome scores are descriptive transformations of reported data. Missing traits are explicitly marked as not connected; they are not treated as zero.</div></div>
+ </section>
+ <section class="page" id="page-compare">
+  <div class="page-title"><div class="eyebrow">MULTI-TOKEN RESEARCH / SIDE-BY-SIDE</div><h1>Token comparison<span class="title-spark">✳</span></h1><p>Select up to three observed tokens and compare their measurable characteristics. Missing data stays missing.</p></div>
+  <div class="compare-controls panel">
+   <div><label for="compareA">TOKEN A</label><select id="compareA"><option value="">Choose a token…</option></select></div>
+   <div><label for="compareB">TOKEN B</label><select id="compareB"><option value="">Choose a token…</option></select></div>
+   <div><label for="compareC">TOKEN C (OPTIONAL)</label><select id="compareC"><option value="">Choose a token…</option></select></div>
+   <button class="primary-btn" id="runCompare">COMPARE TOKENS ↗</button>
+  </div>
+  <div id="compareResults"><article class="panel genome-empty"><div class="empty-icon">⇄</div><h3>Your comparison starts here</h3><p>Choose two or three tokens above. Only observed values will be compared.</p></article></div>
  </section>
  <section class="page" id="page-risk">
   <div class="page-title"><div class="eyebrow">TRANSPARENT SCREENING</div><h1>Risk signals<span class="title-spark">✳</span></h1><p>Rule-based prompts to help you investigate. A low number of flags does not mean a token is safe.</p></div>

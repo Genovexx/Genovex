@@ -1,56 +1,65 @@
-# GENOVEX 2.0 — Public browser deployment
+# 🧬 GENOVEX — Solana Market Intelligence
 
-GENOVEX is a responsive Solana token-research workspace. It discovers recent token profiles through DexScreener, records observations, and presents transparent descriptive indicators.
+**Decode the market. Discover the DNA.**
 
-## What's improved
+GENOVEX is a Solana token research workspace for exploring emerging token profiles, inspecting measurable market characteristics, reviewing transparent rule-based risk signals and tracking observations over time.
 
-- Reworked visual identity and responsive browser experience
-- Token explorer with search, sorting and one-click genome inspection
-- Browser-local watchlist with address export
-- Risk signal explanations and historical evolution view
-- Latest-token dashboard now shows one current observation per token
-- Scan cooldown to reduce accidental repeat requests
-- Render deployment blueprint with persistent database storage
+🌐 **Live platform:** Add your public Render URL here.
 
-## What the data means (and doesn't)
+## What you can explore
 
-The connected source is DexScreener's public token-profile and token-pair API. Current genome traits use reported pool liquidity, 24-hour buy share, volume/liquidity and pool age. Wallet histories, holder distribution, social data, developer attribution, contract security and honeypot checks are **not connected**. Risk flags are simple heuristics, not an audit. Nothing in GENOVEX predicts returns or certifies safety.
+- **Token Scanner** — discover recently surfaced Solana token profiles, search and sort observed market data.
+- **Genome Lab** — inspect measurable traits, a visual DNA fingerprint, historical observations and trait explanations.
+- **Token Comparison** — compare two or three observed tokens side by side.
+- **Risk Monitor** — review simple rule-based prompts based on reported liquidity, trading activity and volume.
+- **Evolution** — inspect changes across repeated observations.
+- **Watchlist** — save token addresses locally in your browser.
+- **Research Notes** — keep private notes for a token in the current browser.
 
-## Put it on a public browser link
+## GENOVEX 2.1
 
-The simplest supported route is Render:
+This release focuses on making token research more interactive while preserving the 2.0 data and deployment foundation.
 
-1. Create a GitHub repository and upload the contents of this folder (the `api.py`, `static/`, `requirements.txt`, etc. should be at the repository root).
-2. Sign in to [Render](https://render.com/) and choose **New → Blueprint**.
-3. Connect the repository. Render detects `render.yaml` and creates the web service.
-4. Wait for the first deployment to finish. Render will provide a public `https://....onrender.com` address.
-5. Open that address on desktop and mobile and run a scan.
+- Interactive genome radar and clickable trait explanations.
+- Side-by-side comparison for up to three tokens.
+- Historical token price chart when multiple observations exist.
+- Browser-local research notes.
+- Responsive layouts for desktop and mobile.
 
-The included `render.yaml` configures a persistent disk at `/var/data`, so observations survive redeployments. A persistent disk generally requires a paid Render service; check current Render pricing before deploying. Do not remove the disk if you want to keep collected history.
+## Data transparency
 
-### Manual Render setup
+GENOVEX currently uses DexScreener's public token-profile and token-pair endpoints. Current measurable genome traits are derived from reported pool liquidity, 24-hour buy share, volume/liquidity and pool age.
 
-If you prefer to create the service manually:
+Wallet histories, holder distribution, social data, developer attribution, contract-security checks and honeypot checks are not connected in this release. Missing traits are explicitly shown as unavailable; they are not treated as zero.
+
+Risk flags are basic heuristics, not an audit or safety certification. GENOVEX does not predict returns and is not financial advice. Provider-reported market data may be incomplete, delayed or inaccurate.
+
+## Deploy with Render
+
+1. Upload the contents of this folder to the root of a public or private GitHub repository.
+2. In Render, choose **New → Blueprint** and connect the repository.
+3. Render detects `render.yaml` and creates the web service.
+4. Wait for the deployment to finish, then open the Render-provided public URL.
+
+The included `render.yaml` configures persistent storage at `/var/data`. A persistent disk generally requires a paid Render service. Keep the disk mounted if you want observations to survive redeployments.
+
+## Manual setup
+
 - Runtime: Python
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn api:APP --host 0.0.0.0 --port $PORT`
+- Install: `pip install -r requirements.txt`
+- Start: `uvicorn api:APP --host 0.0.0.0 --port $PORT`
 - Environment: `GENOVEX_DATA=/var/data`
-- Add a persistent disk mounted at `/var/data`
+- Persistent disk mount: `/var/data`
 
-## Run locally
-
-Python 3.11+:
+## Local development
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn api:APP --reload
 ```
 
-Open http://127.0.0.1:8000.
+Then open `http://127.0.0.1:8000`.
 
-## Before promoting this to a high-traffic public product
+---
 
-This is a public research demo, not a hardened financial service. Before a large launch, add managed PostgreSQL, distributed rate limiting, structured monitoring, automated tests, provider retry/backoff, abuse controls and a clear privacy/terms page. The current scan cooldown is per running process and is not a substitute for distributed rate limiting. The watchlist is stored in each visitor's browser, not in a user account. No wallet connection or user account is required.
+**GENOVEX — Research beyond the ticker.** 🧬

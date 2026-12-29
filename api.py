@@ -13,7 +13,7 @@ DATA = Path(os.getenv("GENOVEX_DATA", BASE / "data"))
 DATA.mkdir(parents=True, exist_ok=True)
 DB = DATA / "genovex.sqlite3"
 DEX = "https://api.dexscreener.com"
-APP = FastAPI(title="GENOVEX API", version="2.0.0")
+APP = FastAPI(title="GENOVEX API", version="2.1.0")
 LAST_SCAN_AT = 0.0
 SCAN_COOLDOWN = max(10, int(os.getenv("SCAN_COOLDOWN_SECONDS", "30")))
 
@@ -110,7 +110,7 @@ async def home():
 
 @APP.get("/api/health")
 async def health():
-    return {"status":"ok","version":"2.0.0","chain":"solana","timestamp":now_iso()}
+    return {"status":"ok","version":"2.1.0","chain":"solana","timestamp":now_iso()}
 
 @APP.get("/api/dashboard")
 async def dashboard():
