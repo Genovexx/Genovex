@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: genovex
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:APP --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: GENOVEX_DATA
+        value: /var/data
+      - key: SCAN_COOLDOWN_SECONDS
+        value: "30"
+    disk:
+      name: genovex-data
+      mountPath: /var/data
+      sizeGB: 1

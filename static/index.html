@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b12"><meta name="description" content="GENOVEX — explore Solana token market signals, compare liquidity and activity, and track token observations.">
+<title>GENOVEX — On-chain Market Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="ambient"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#" aria-label="GENOVEX home"><span class="brand-mark">G<span>✳</span></span><span><b>GENOVEX</b><small>ON-CHAIN INTELLIGENCE</small></span></a>
+ <div class="side-label">EXPLORE</div>
+ <nav id="nav">
+  <button class="nav-item active" data-page="overview"><i>⌂</i> Overview</button>
+  <button class="nav-item" data-page="scanner"><i>⌕</i> Token explorer</button>
+  <button class="nav-item" data-page="genome"><i>◈</i> Genome lab</button>
+  <button class="nav-item" data-page="risk"><i>⛨</i> Risk signals</button>
+  <button class="nav-item" data-page="evolution"><i>↗</i> Evolution</button>
+  <button class="nav-item" data-page="watchlist"><i>☆</i> My watchlist <span class="nav-count" id="watchCount">0</span></button>
+  <button class="nav-item" data-page="vault"><i>▤</i> Data archive</button>
+ </nav>
+ <div class="sidebar-note"><div class="note-icon">✳</div><b>Look closer.</b><p>Every token has a fingerprint. GENOVEX helps you inspect the signals behind the ticker.</p></div>
+ <div class="sidebar-bottom"><div class="live-dot"></div><span>Solana · DexScreener</span><span class="status-text" id="apiStatus">CONNECTING</span></div>
+ <div class="side-foot">GENOVEX <span>BUILD 2.0</span></div>
+</aside>
+<main class="main">
+ <header class="topbar"><button class="menu-btn" id="menuBtn">☰</button><div class="crumb">MARKET INTELLIGENCE <span>/</span> <b id="crumb">OVERVIEW</b></div>
+ <div class="top-actions"><span class="chain-pill"><span></span> SOLANA NETWORK</span><button class="scan-btn" id="scanBtn">↻ <span>SCAN MARKET</span></button></div></header>
+ <section class="page active" id="page-overview">
+  <div class="hero">
+   <div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> THE TOKEN RESEARCH WORKSPACE</div>
+    <h1>Don't just watch<br>the market. <em>Read it.</em></h1>
+    <p>Explore emerging Solana tokens through measurable market signals. Compare liquidity, trading activity and token evolution — all in one research cockpit.</p>
+    <div class="hero-actions"><button class="primary-btn" data-goto="scanner">Explore tokens <span>↗</span></button><button class="quiet-btn" id="heroScan">Run a fresh scan <span>↻</span></button></div>
+    <div class="hero-meta"><span><i></i> LIVE PROVIDER DATA</span><span>NO WALLET CONNECT REQUIRED</span><span>RESEARCH FIRST</span></div>
+   </div>
+   <div class="hero-art" aria-hidden="true"><div class="ring ring-a"></div><div class="ring ring-b"></div><div class="ring ring-c"></div><div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div><div class="core"><span>G</span><small>✳</small></div><div class="art-label label-a">SIGNALS / 09</div><div class="art-label label-b">SOLANA / 01</div></div>
+  </div>
+  <div class="section-head"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Market pulse</h2></div><span class="muted" id="lastUpdated">Waiting for first scan</span></div>
+  <div class="stats-grid">
+   <article class="stat-card"><div class="stat-top">OBSERVATIONS <span>↗</span></div><strong id="observations">—</strong><small>Snapshots collected</small></article>
+   <article class="stat-card"><div class="stat-top">UNIQUE TOKENS <span>◈</span></div><strong id="unique">—</strong><small>Distinct token addresses</small></article>
+   <article class="stat-card"><div class="stat-top">AVG. LIQUIDITY <span>⌁</span></div><strong id="avgLiq">—</strong><small>Latest observed pools</small></article>
+   <article class="stat-card accent-card"><div class="stat-top">SCANNER <span>●</span></div><strong id="scanState">READY</strong><small id="scanSub">Ready when you are</small></article>
+  </div>
+  <div class="content-grid">
+   <article class="panel"><div class="panel-head"><div><div class="eyebrow">FRESH SIGNALS</div><h3>Recently observed tokens</h3></div><button class="text-btn" data-goto="scanner">OPEN EXPLORER →</button></div>
+    <div class="table-wrap"><table><thead><tr><th>TOKEN</th><th>PRICE</th><th>LIQUIDITY</th><th>24H VOLUME</th><th>ACTIVITY</th></tr></thead><tbody id="latestRows"><tr><td colspan="5" class="empty">Run a scan to discover tokens.</td></tr></tbody></table></div>
+   </article>
+   <article class="panel insight-panel"><div class="eyebrow">HOW TO USE GENOVEX</div><div class="insight-symbol">✳</div><h3>Signals, not promises.</h3><p>Use the explorer to find tokens, open a genome to inspect measurable traits, then save interesting addresses to your personal watchlist.</p><div class="mini-steps"><div><b>01</b><span>DISCOVER</span></div><div><b>02</b><span>INVESTIGATE</span></div><div><b>03</b><span>TRACK</span></div></div></article>
+  </div>
+  <div class="notice"><b>Important:</b> GENOVEX is a research tool, not financial advice. Provider-reported metrics and rule-based flags can be incomplete or delayed. No score predicts returns or certifies safety.</div>
+ </section>
+ <section class="page" id="page-scanner">
+  <div class="page-title"><div class="eyebrow">DISCOVERY ENGINE / SOLANA</div><h1>Token explorer<span class="title-spark">✳</span></h1><p>Search the latest discovered profiles, compare market activity and open any token's measurable fingerprint.</p></div>
+  <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="search" placeholder="Search name, ticker or contract address…" autocomplete="off"></div><select id="sort"><option value="newest">Recently observed</option><option value="liquidity">Highest liquidity</option><option value="volume">Highest 24h volume</option><option value="activity">Highest activity index</option></select><button class="filter-reset" id="clearSearch">CLEAR</button></div>
+  <div class="results-meta"><span id="resultCount">0 TOKENS</span><span>SELECT A ROW TO OPEN ITS GENOME ↗</span></div>
+  <div class="scan-progress" id="scanProgress"><span></span>Collecting market profiles and pair metrics…</div>
+  <article class="panel"><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>PRICE USD</th><th>LIQUIDITY</th><th>24H VOLUME</th><th>BUYS</th><th>SELLS</th><th>ACTIVITY</th><th>WATCH</th></tr></thead><tbody id="scannerRows"><tr><td colspan="8" class="empty">No observations yet. Select Scan Market to begin.</td></tr></tbody></table></div></article>
+ </section>
+ <section class="page" id="page-genome">
+  <div class="page-title"><div class="eyebrow">TOKEN PROFILING / MEASURABLE TRAITS</div><h1>Genome lab<span class="title-spark">✳</span></h1><p>A transparent breakdown of what the connected data can — and cannot — tell you about a token.</p></div>
+  <article class="panel genome-empty" id="genomeEmpty"><div class="empty-icon">◈</div><h3>Your next deep dive starts here.</h3><p>Choose a token from the explorer or recent discoveries to inspect its genome.</p><button class="primary-btn" data-goto="scanner">Browse tokens ↗</button></article>
+  <div id="genomeDetail" hidden><article class="panel detail-head"><div><div class="eyebrow">GENOME PROFILE</div><h2 id="gName">—</h2><p id="gAddress"></p><button class="copy-btn" id="copyAddress">COPY ADDRESS</button></div><div class="coverage-number"><strong id="gCoverage">—</strong><span>DATA COVERAGE</span></div></article><div class="gene-grid" id="geneGrid"></div><div class="notice">Genome scores are descriptive transformations of reported data. Missing traits are explicitly marked as not connected; they are not treated as zero.</div></div>
+ </section>
+ <section class="page" id="page-risk">
+  <div class="page-title"><div class="eyebrow">TRANSPARENT SCREENING</div><h1>Risk signals<span class="title-spark">✳</span></h1><p>Rule-based prompts to help you investigate. A low number of flags does not mean a token is safe.</p></div>
+  <div class="risk-intro"><b>What this is:</b> a small set of transparent checks on reported liquidity, buy/sell activity and volume. <b>What this isn't:</b> an audit, honeypot test or rug-pull detector.</div>
+  <article class="panel"><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>LEVEL</th><th>FLAG</th><th>WHY IT MATTERS</th></tr></thead><tbody id="riskRows"><tr><td colspan="4" class="empty">No observations to screen yet.</td></tr></tbody></table></div></article>
+ </section>
+ <section class="page" id="page-evolution">
+  <div class="page-title"><div class="eyebrow">HISTORICAL OBSERVATIONS</div><h1>Genome evolution<span class="title-spark">✳</span></h1><p>Repeated scans create a record of how observed prices and liquidity change over time.</p></div>
+  <article class="panel"><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>SNAPSHOTS</th><th>FIRST SEEN</th><th>LATEST PRICE</th><th>LIQUIDITY</th><th>PRICE CHANGE</th></tr></thead><tbody id="evolutionRows"><tr><td colspan="6" class="empty">Repeated observations will appear here after scans.</td></tr></tbody></table></div></article>
+ </section>
+ <section class="page" id="page-watchlist">
+  <div class="page-title"><div class="eyebrow">YOUR PERSONAL RESEARCH DESK</div><h1>Watchlist<span class="title-spark">✳</span></h1><p>Save tokens in this browser to keep an eye on addresses you want to research. Your list stays on this device.</p></div>
+  <article class="panel"><div class="panel-head"><div><div class="eyebrow">SAVED TOKENS</div><h3 id="watchHeading">Your shortlist</h3></div><button class="text-btn" id="exportWatch">EXPORT ADDRESSES ↓</button></div><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>ADDRESS</th><th>PRICE</th><th>LIQUIDITY</th><th>LAST SEEN</th><th>REMOVE</th></tr></thead><tbody id="watchRows"><tr><td colspan="6" class="empty">No saved tokens yet. Use the ☆ in the explorer to add one.</td></tr></tbody></table></div></article>
+  <p class="footnote">Watchlist data is stored locally in this browser and is not synced between devices or accounts.</p>
+ </section>
+ <section class="page" id="page-vault">
+  <div class="page-title"><div class="eyebrow">OBSERVATION HISTORY</div><h1>Data archive<span class="title-spark">✳</span></h1><p>Browse the latest stored snapshot for each discovered token.</p></div>
+  <div class="stats-grid compact"><article class="stat-card"><div class="stat-top">SAVED OBSERVATIONS</div><strong id="vaultCount">—</strong><small>Collected snapshots</small></article><article class="stat-card"><div class="stat-top">UNIQUE PROFILES</div><strong id="vaultUnique">—</strong><small>Distinct addresses</small></article></div>
+  <article class="panel"><div class="table-wrap"><table class="wide"><thead><tr><th>TOKEN</th><th>ADDRESS</th><th>PRICE</th><th>LIQUIDITY</th><th>VOLUME</th><th>LAST OBSERVED</th></tr></thead><tbody id="vaultRows"><tr><td colspan="6" class="empty">No saved observations yet.</td></tr></tbody></table></div></article>
+ </section>
+ <footer><span>GENOVEX ✳</span> <i>·</i> SOLANA MARKET INTELLIGENCE <i>·</i> DATA PROVIDER: DEXSCREENER <i>·</i> RESEARCH ONLY</footer>
+</main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body></html>
