@@ -1,6 +1,12 @@
-# GENOVEX 2.2 — Multi-chain token intelligence
+# GENOVEX 2.3 — Multi-chain token intelligence
 
 GENOVEX is a research workspace for exploring token market data, inspecting measurable traits, recording observations and comparing assets. It is designed to help people investigate—not to predict returns or certify token safety.
+
+## What's new in 2.3
+- Chain-scoped observation identity so the same address on different networks is tracked independently.
+- Chain-aware genome history and detail lookup, preventing cross-network history from being mixed.
+- SQLite WAL mode, explicit connection cleanup and a busy timeout for more reliable concurrent reads/writes.
+- Shared scan cooldown for Solana and X Layer to reduce provider pressure.
 
 ## What's new in 2.2
 - Dedicated X Layer research workspace with network status check (chain ID 196).

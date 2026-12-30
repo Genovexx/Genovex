@@ -2,6 +2,7 @@ from __future__ import annotations
 import asyncio, json, math, os, re, sqlite3, time
 from datetime import datetime, timezone
 from pathlib import Path
+from contextlib import contextmanager
 from typing import Any
 import httpx
 from fastapi import FastAPI, HTTPException, Query
@@ -13,7 +14,7 @@ DATA = Path(os.getenv("GENOVEX_DATA", BASE / "data"))
 DATA.mkdir(parents=True, exist_ok=True)
 DB = DATA / "genovex.sqlite3"
 DEX = "https://api.dexscreener.com"
-APP = FastAPI(title="GENOVEX API", version="2.2.0")
+APP = FastAPI(title="GENOVEX API", version="2.3.0")
 LAST_SCAN_AT = 0.0
 SCAN_COOLDOWN = max(10, int(os.getenv("SCAN_COOLDOWN_SECONDS", "30")))
 
@@ -85,18 +86,24 @@ def risk_flags(pair):
         flags.append(("INFO","No basic rule triggered","Not a safety certification or rug-pull check."))
     return [{"severity":s,"flag":t,"reason":w} for s,t,w in flags]
 
+@contextmanager
 def db():
     con=sqlite3.connect(DB, timeout=20)
     con.row_factory=sqlite3.Row
+    con.execute('PRAGMA busy_timeout=20000')
+    con.execute('PRAGMA journal_mode=WAL')
     con.execute("""CREATE TABLE IF NOT EXISTS observations(
       id INTEGER PRIMARY KEY AUTOINCREMENT, token_address TEXT NOT NULL, chain_id TEXT,
       token_name TEXT, symbol TEXT, price_usd REAL, liquidity_usd REAL, volume_24h REAL,
       buys_24h INTEGER, sells_24h INTEGER, pair_address TEXT, pair_created_at INTEGER,
       observed_at TEXT NOT NULL, raw_json TEXT NOT NULL, genome_json TEXT NOT NULL)""")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_obs_token_time ON observations(token_address, observed_at)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_obs_token_time ON observations(chain_id, token_address, observed_at)")
     con.execute("CREATE INDEX IF NOT EXISTS idx_obs_time ON observations(observed_at)")
     con.commit()
-    return con
+    try:
+        yield con
+    finally:
+        con.close()
 
 def row_dict(r):
     d=dict(r)
@@ -110,27 +117,30 @@ async def home():
 
 @APP.get("/api/health")
 async def health():
-    return {"status":"ok","version":"2.2.0","chain":"solana","timestamp":now_iso()}
+    return {"status":"ok","version":"2.3.0","chain":"solana","timestamp":now_iso()}
 
 @APP.get("/api/dashboard")
 async def dashboard():
     with db() as con:
         total=con.execute("SELECT COUNT(*) n FROM observations").fetchone()["n"]
-        unique=con.execute("SELECT COUNT(DISTINCT token_address) n FROM observations").fetchone()["n"]
-        avg=con.execute("SELECT AVG(liquidity_usd) n FROM (SELECT liquidity_usd FROM observations WHERE id IN (SELECT MAX(id) FROM observations GROUP BY token_address))").fetchone()["n"]
-    latest = con.execute("""SELECT o.* FROM observations o JOIN
-      (SELECT token_address,MAX(id) mid FROM observations GROUP BY token_address) x
-      ON o.id=x.mid ORDER BY o.observed_at DESC LIMIT 12""").fetchall()
+        unique=con.execute("SELECT COUNT(DISTINCT chain_id || ':' || token_address) n FROM observations").fetchone()["n"]
+        avg=con.execute("""SELECT AVG(liquidity_usd) n FROM observations o
+          JOIN (SELECT chain_id,token_address,MAX(id) mid FROM observations
+          GROUP BY chain_id,token_address) x ON o.id=x.mid""").fetchone()["n"]
+        latest=con.execute("""SELECT o.* FROM observations o JOIN
+          (SELECT chain_id,token_address,MAX(id) mid FROM observations
+          GROUP BY chain_id,token_address) x ON o.id=x.mid
+          ORDER BY o.observed_at DESC LIMIT 12""").fetchall()
     return {"observations":total,"unique_tokens":unique,"average_liquidity":avg,
             "latest":[row_dict(r) for r in latest]}
 
 @APP.get("/api/tokens")
 async def tokens(q: str="", sort: str="newest", limit: int=Query(250,ge=1,le=1000)):
     order={"newest":"o.observed_at DESC","liquidity":"o.liquidity_usd DESC",
-           "volume":"o.volume_24h DESC","activity":"o.id DESC"}.get(sort,"observed_at DESC")
+           "volume":"o.volume_24h DESC","activity":"o.id DESC"}.get(sort,"o.observed_at DESC")
     with db() as con:
         rows=con.execute(f"""SELECT o.* FROM observations o JOIN
-          (SELECT token_address,MAX(id) mid FROM observations GROUP BY token_address) x
+          (SELECT chain_id,token_address,MAX(id) mid FROM observations GROUP BY chain_id,token_address) x
           ON o.id=x.mid WHERE lower(COALESCE(o.token_name,'') || ' ' || COALESCE(o.symbol,'') || ' ' || o.token_address) LIKE ?
           ORDER BY {order} LIMIT ?""",(f"%{q.lower()}%",limit)).fetchall()
     result=[row_dict(r) for r in rows]
@@ -139,10 +149,10 @@ async def tokens(q: str="", sort: str="newest", limit: int=Query(250,ge=1,le=100
     return {"tokens":result}
 
 @APP.get("/api/token/{address}")
-async def token_detail(address: str):
+async def token_detail(address: str, chain: str = Query("solana", min_length=1, max_length=32)):
     with db() as con:
-        latest=con.execute("SELECT * FROM observations WHERE token_address=? ORDER BY id DESC LIMIT 1",(address,)).fetchone()
-        history=con.execute("SELECT observed_at,price_usd,liquidity_usd,volume_24h FROM observations WHERE token_address=? ORDER BY id",(address,)).fetchall()
+        latest=con.execute("SELECT * FROM observations WHERE token_address=? AND chain_id=? ORDER BY id DESC LIMIT 1",(address,chain)).fetchone()
+        history=con.execute("SELECT observed_at,price_usd,liquidity_usd,volume_24h FROM observations WHERE token_address=? AND chain_id=? ORDER BY id",(address,chain)).fetchall()
     if not latest: raise HTTPException(404,"Token not found in GENOVEX observations")
     d=row_dict(latest)
     d["history"]=[dict(x) for x in history]
@@ -153,25 +163,25 @@ async def token_detail(address: str):
 async def risk():
     with db() as con:
         rows=con.execute("""SELECT o.* FROM observations o JOIN
-          (SELECT token_address,MAX(id) mid FROM observations GROUP BY token_address) x ON o.id=x.mid
+          (SELECT chain_id,token_address,MAX(id) mid FROM observations GROUP BY chain_id,token_address) x ON o.id=x.mid
           ORDER BY o.observed_at DESC LIMIT 300""").fetchall()
     out=[]
     for r in rows:
         d=row_dict(r)
         raw=json.loads(r["raw_json"])
         for f in risk_flags(raw.get("pair",{})):
-            out.append({"token_name":d["token_name"],"symbol":d["symbol"],"token_address":d["token_address"],**f})
+            out.append({"token_name":d["token_name"],"symbol":d["symbol"],"token_address":d["token_address"],"chain_id":d["chain_id"],**f})
     return {"flags":out}
 
 @APP.get("/api/evolution")
 async def evolution():
     with db() as con:
-        rows=con.execute("""SELECT token_address,MAX(token_name) token_name,MAX(symbol) symbol,
+        rows=con.execute("""SELECT token_address,chain_id,MAX(token_name) token_name,MAX(symbol) symbol,
           COUNT(*) observations,MIN(observed_at) first_seen,MAX(observed_at) last_seen
-          FROM observations GROUP BY token_address ORDER BY last_seen DESC LIMIT 250""").fetchall()
+          FROM observations GROUP BY chain_id,token_address ORDER BY last_seen DESC LIMIT 250""").fetchall()
         result=[]
         for r in rows:
-            hist=con.execute("SELECT price_usd,liquidity_usd FROM observations WHERE token_address=? ORDER BY id",(r["token_address"],)).fetchall()
+            hist=con.execute("SELECT price_usd,liquidity_usd FROM observations WHERE token_address=? AND chain_id=? ORDER BY id",(r["token_address"],r["chain_id"])).fetchall()
             first=hist[0]["price_usd"] if hist else None
             last=hist[-1]["price_usd"] if hist else None
             change=((last/first)-1)*100 if first not in (None,0) and last is not None else None
@@ -295,6 +305,12 @@ async def xlayer_health():
 
 @APP.post("/api/xlayer/scan")
 async def xlayer_scan():
+    global LAST_SCAN_AT
+    now = time.monotonic()
+    if now - LAST_SCAN_AT < SCAN_COOLDOWN:
+        wait = max(1, int(SCAN_COOLDOWN - (now - LAST_SCAN_AT)))
+        raise HTTPException(429, f"Please wait {wait}s before starting another market scan.")
+    LAST_SCAN_AT = now
     async with httpx.AsyncClient(timeout=httpx.Timeout(12.0, connect=5.0),
                                  headers={"User-Agent":"GENOVEX/2.2"}) as client:
         try:
